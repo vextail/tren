@@ -1,0 +1,24 @@
+partdown 3
+part "Kırmızı vagon çatısı" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param fit = 0.3 mm in 0.15..0.5 mm "Kapak boşluğu"
+  sketch plan on xy { outline = rect(48.4 mm, 104 mm, corner: 1.5 mm) }
+  roof = extrude(plan, 4.5 mm)
+  // Yürüme yolu, enine kalaslar ve doldurma kapakları
+  sketch walk_plan on roof.top {
+    walk = rect(7 mm, 100 mm)
+    planks = repeat(rect(44 mm, 3 mm), at: row(from: [0, -46 mm], to: [0, 46 mm], count: 5))
+    hatches = repeat(rect(9 mm, 13 mm, corner: 1 mm), at: grid(center: [0, 0], count: [2, 4], step: [26 mm, 23 mm]))
+  }
+  walk = extrude(walk_plan, 1.6 mm)
+  // Duvarların üstüne oturan kanal
+  sketch groove_plan on roof.bottom {
+    groove = offset(rect(44 mm, 100 mm) - rect(39.2 mm, 101 mm) + (rect(44 mm, 76 mm) - rect(39.2 mm, 71.2 mm)), fit)
+  }
+  groove = cut(groove_plan, depth: 2.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(roof.bottom, at: [0, 0])
+}

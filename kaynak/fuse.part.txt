@@ -1,0 +1,10 @@
+partdown 3
+part "Kendini sıfırlayan sigorta" {
+  mass 1 g
+  color "#d9a13b"
+  bought
+  designation "PTC sigorta (kendini sıfırlayan), 0,5 A, bacaklı"
+  sketch plan on xy { disc = circle(d: 8 mm) }
+  disc = extrude(plan, 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

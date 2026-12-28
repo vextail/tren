@@ -1,0 +1,16 @@
+partdown 3
+part "Gövde vidası" {
+  material "1018 steel"
+  color "#9a9da3"
+  bought
+  designation "Vida, M3 x {length:mm} mm, bombe başlı"
+  param length = 16 mm "Boy"
+  param sunk = 11.8 mm "Başın alt yüzden derinliği"
+  sketch head_plan on xy { head = circle(d: 5.6 mm) }
+  head = extrude(head_plan, 2.2 mm)
+  sketch shank_plan on head.top { shank = circle(d: 3 mm) }
+  shank = extrude(shank_plan, length)
+  sketch cross_plan on head.bottom { cross = rect(3.4 mm, 0.8 mm) + rect(0.8 mm, 3.4 mm) }
+  cross = cut(cross_plan, depth: 1.2 mm)
+  frame seat = place(origin: [0, 0, -sunk], z: [0, 0, -1], x: [1, 0, 0])
+}

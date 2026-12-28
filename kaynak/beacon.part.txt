@@ -1,0 +1,13 @@
+partdown 3
+part "Baca halkası" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // Yarıklar bacadaki tırnaklardan geçer; çeyrek tur dönünce kilitlenir
+  sketch plan on xy { ring_ = circle(d: 19 mm) - circle(d: 12.4 mm) - rect(4.6 mm, 15.8 mm) }
+  ring_body = extrude(plan, 6 mm)
+  soft = chamfer(edges(ring_body.top, ring_body.sides, convex), 0.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(ring_body.bottom, at: [0, 0])
+}

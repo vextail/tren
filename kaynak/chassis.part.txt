@@ -1,0 +1,41 @@
+partdown 3
+part "Vagon şasisi" {
+  material "PETG"
+  color "#232427"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param half = 46 mm "Yarım boy"
+  param axle_y = 30 mm "Aks uzaklığı"
+  param pivot = 58 mm "Pim uzaklığı"
+  sketch plan on xy(2 mm) { beam = rect(20.8 mm, 2 * half) }
+  beam = extrude(plan, 23 mm)
+  // Gövdenin altındaki yuvaya giren hizalama çıtası
+  sketch key_plan on beam.top { key = rect(8 mm, 24 mm) }
+  key = extrude(key_plan, 2.6 mm)
+  // Arka dil ve bağlantı pimi
+  sketch tongue_plan on xy(2 mm) { tongue = slot(from: [0, half - 8 mm], to: [0, pivot], width: 13 mm) }
+  tongue = extrude(tongue_plan, 4 mm)
+  sketch pin_plan on xy(5 mm) { pin = circle(d: 7 mm, center: [0, pivot]) }
+  pin = extrude(pin_plan, 9 mm)
+  pin_tip = chamfer(edges(pin.top, pin.sides), 1 mm)
+  // Akslar yandan geçer
+  sketch bore_plan on yz { bores = repeat(circle(d: 5.6 mm), at: [[-axle_y, 11 mm], [axle_y, 11 mm]]) }
+  bores = cut(bore_plan)
+  // Çeki kolu yuvası
+  sketch bar_plan on xz(half) { pocket = rect(8.2 mm, 4.2 mm, center: [0, 8.4 mm]) }
+  bar_pocket = cut(bar_plan, depth: 11 mm)
+  // Gövde vidaları alttan girer
+  screws = hole(beam.bottom, at: [[0, -17 mm], [0, 17 mm]], d: 3.4 mm, counterbore_d: 6.8 mm, counterbore_depth: 13 mm)
+  // why: çeki kolunu yapıştırıcıya ek olarak bir vida tutar
+  sketch bar_pilot_plan on xy(21.6 mm) { pilot = circle(d: 2.6 mm, center: [0, 6 mm - half]) }
+  bar_pilot = cut(bar_pilot_plan, depth: 12 mm)
+  bar_screw = hole(beam.bottom, at: [0, half - 6 mm], d: 3.4 mm, depth: 8.4 mm, counterbore_d: 6.8 mm, counterbore_depth: 2.6 mm)
+  frame screw_seats = axis(screws, at: beam.bottom)
+  frame insert_seats = axis(screws, at: beam.top)
+  frame bar_screw_seat = axis(bar_screw, at: beam.bottom)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame front_axle = place(origin: [0, -axle_y, 11 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame rear_axle = place(origin: [0, axle_y, 11 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame bar_seat = place(origin: [0, 11 mm - half, 6.5 mm], z: [0, 0, 1], x: [0, -1, 0])
+  frame print_bed = place(beam.bottom, at: [0, 0])
+}

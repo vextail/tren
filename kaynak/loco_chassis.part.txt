@@ -1,0 +1,65 @@
+partdown 3
+part "Lokomotif şasisi" {
+  material "PETG"
+  color "#232427"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param shaft_y = 15 mm "Motor mili konumu"
+  // rough: 70 x 22,5 x 18,8 mm TT motor kabul edildi; motoru alınca ölç
+  param motor_w = 19.2 mm in 18.8..19.4 mm "Motor yuvası eni"
+  sketch plan on xy(2 mm) {
+    front_block = rect(44 mm, 7.5 mm, center: [0, -68.25 mm])
+    nose = rect(20.8 mm, 37 mm, center: [0, -53.5 mm])
+    cradle = rect(22.2 mm, 79 mm, center: [0, 3 mm])
+    rear_block = rect(44 mm, 10.5 mm, center: [0, 38.75 mm])
+    arms = repeat(rect(4 mm, 34 mm), at: [[-19 mm, 55 mm], [19 mm, 55 mm]])
+  }
+  frame_body = extrude(plan, 24 mm)
+  // Ön tampon kirişi
+  sketch beam_plan on xy(2 mm) { beam = rect(44 mm, 9 mm, center: [0, -75.5 mm], corner: [2 mm, 2 mm, 0, 0]) }
+  beam = extrude(beam_plan, 17 mm)
+  sketch lip_plan on beam.front { plate = rect(38 mm, 9 mm, center: [0, 10.5 mm]) }
+  plate = extrude(lip_plan, 1.2 mm, draft: 40 deg)
+  // Tampon lambaları
+  sketch lamp_plan on xz(72.4 mm) { lamps = repeat(circle(d: 7 mm, center: [0, 23 mm]) + rect(6 mm, 5 mm, center: [0, 20.5 mm]), at: [[-15 mm, 0], [15 mm, 0]]) }
+  lamps = extrude(lamp_plan, 6 mm)
+  // Virajda çeki kolunun gözüne yer açar
+  sketch notch_plan on xy(26 mm) { notch = rect(26 mm, 4 mm, center: [0, 43 mm]) }
+  notch = cut(notch_plan, depth: 25 mm)
+  // why: pil kutusunu 4 mm yükseltir; motor kabloları altından geçer
+  sketch rest_plan on xy(25 mm) {
+    rails = repeat(rect(1.5 mm, 20 mm), at: [[-10.35 mm, -24 mm], [10.35 mm, -24 mm]])
+    pad = rect(16 mm, 11 mm, center: [0, -50.5 mm])
+  }
+  rests = extrude(rest_plan, 5 mm)
+  // why: eğimli etek pil yuvasının yan yarıklarını kapatır, kablo tekerleğe sarkmaz
+  sketch skirt_view on xz(5.2 mm) { skirt = polygon([[-10.4 mm, 24.6 mm], [10.4 mm, 24.6 mm], [12.9 mm, 27.1 mm], [12.9 mm, 28 mm], [-12.9 mm, 28 mm], [-12.9 mm, 27.1 mm]]) }
+  skirt = extrude(skirt_view, 52.3 mm)
+  // why: korkuluklar kabloyu gövdenin oturduğu kenardan uzak tutar
+  sketch guard_plan on xy(25 mm) { guards = repeat(rect(1.5 mm, 7.2 mm), at: [[-10.35 mm, -1 mm], [10.35 mm, -1 mm]]) }
+  guards = extrude(guard_plan, 7.4 mm)
+  // why: omuz, küçük süs tekerin piminden geri çıkmasını önlemek için
+  sketch shoulder_plan on xy(2 mm) { shoulder = rect(34.8 mm, 31 mm, center: [0, -19 mm]) }
+  shoulder = extrude(shoulder_plan, 24 mm)
+  // Tenderin altına uzanan dil ve pim
+  sketch tongue_plan on xy(2 mm) { tongue = slot(from: [0, 36 mm], to: [0, 54 mm], width: 13 mm) }
+  tongue = extrude(tongue_plan, 4 mm)
+  sketch pin_plan on xy(5 mm) { pin = circle(d: 7 mm, center: [0, 54 mm]) }
+  pin = extrude(pin_plan, 9 mm)
+  pin_tip = chamfer(edges(pin.top, pin.sides), 1 mm)
+  // Motor yukarıdan bu yuvaya iner
+  sketch motor_plan on xy(28.2 mm) { bay = rect(motor_w, 75 mm, center: [0, -4.5 mm]) }
+  motor_bay = cut(motor_plan, depth: 25.2 mm)
+  sketch shaft_plan on yz { slot_ = rect(6.6 mm, 16 mm, center: [shaft_y, 19 mm]) }
+  shaft_slots = cut(shaft_plan)
+  sketch axle_plan on yz { bore = circle(d: 5.6 mm, center: [-50 mm, 11 mm]) }
+  axle_bore = cut(axle_plan)
+  screws = hole(frame_body.bottom, at: [[0, 67 mm], [-17 mm, -38.5 mm], [17 mm, -38.5 mm]], d: 3.4 mm, counterbore_d: 6.8 mm, counterbore_depth: 14 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame front_axle = place(origin: [0, -50 mm, 11 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame motor_seat = place(origin: [0, shaft_y, 14.42 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame battery_seat = place(origin: [0, -31.5 mm, 30 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = axis(screws, at: frame_body.bottom)
+  frame insert_seats = axis(screws, at: frame_body.top)
+  frame print_bed = place(frame_body.bottom, at: [0, 0])
+}

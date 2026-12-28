@@ -1,0 +1,10 @@
+partdown 3
+part "Lastik halka" {
+  material "NBR rubber" (density: 1200 kg/m3)
+  color "#2a2a2c"
+  bought
+  designation "O-ring 24 x 2 mm, NBR kauçuk"
+  sketch ring_plan on xz { cord = circle(d: 2 mm, center: [13.4 mm, 0]) }
+  ring_body = revolve(ring_plan, axis: y)
+  frame middle = place(origin: [0, 0, -4.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

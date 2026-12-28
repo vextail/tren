@@ -1,0 +1,43 @@
+partdown 3
+part "Ray parçası" {
+  material "PETG"
+  color "#1d1e20"
+  made by print(walls: 2, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param radius = 240 mm "Ray yarıçapı"
+  param fit = 0.25 mm in 0.1..0.4 mm "Geçme boşluğu"
+  let half = 14.96 deg
+  let wedge = [[0, 0], [300 mm, -300 mm * tan(half)], [300 mm, 300 mm * tan(half)]]
+  // İki ray, tablaya kadar dolu
+  sketch rail_plan on xy(-10 mm) {
+    inner = (circle(r: radius - 14.5 mm) - circle(r: radius - 18.5 mm)) & polygon(wedge)
+    outer = (circle(r: radius + 18.5 mm) - circle(r: radius + 14.5 mm)) & polygon(wedge)
+  }
+  rails = extrude(rail_plan, 10 mm)
+  // Traversler ve iki uçtaki bağlantı plakaları
+  sketch sleeper_plan on xy(-10 mm) {
+    sleepers = repeat(rect(56 mm, 8 mm, corner: 1 mm), at: [[radius, 0]])
+    s1 = turn(rect(56 mm, 8 mm, corner: 1 mm, center: [radius, 0]), 5 deg)
+    s2 = turn(rect(56 mm, 8 mm, corner: 1 mm, center: [radius, 0]), 10 deg)
+    s3 = turn(rect(56 mm, 8 mm, corner: 1 mm, center: [radius, 0]), -5 deg)
+    s4 = turn(rect(56 mm, 8 mm, corner: 1 mm, center: [radius, 0]), -10 deg)
+    e1 = turn(rect(56 mm, 5 mm, center: [radius, -2.6 mm]), 14.96 deg)
+    e2 = turn(rect(56 mm, 5 mm, center: [radius, 2.6 mm]), -14.96 deg)
+    plate_a = turn(rect(31 mm, 9 mm, center: [radius, -4.6 mm]), 14.96 deg)
+    plate_b = turn(rect(31 mm, 21 mm, center: [radius, 10.6 mm]), -14.96 deg)
+  }
+  sleepers = extrude(sleeper_plan, 4 mm)
+  // Yapboz dili: komşu parçaya yukarıdan oturur
+  sketch tongue_plan on xy(-10 mm) {
+    tongue = turn(rect(7 mm, 12 mm, center: [radius, 2 mm]) + circle(d: 12 mm, center: [radius, 11 mm]), 14.96 deg)
+  }
+  tongue = extrude(tongue_plan, 4 mm)
+  sketch socket_plan on xy(-6 mm) {
+    socket = turn(offset(rect(7 mm, 12 mm, center: [radius, 2 mm]) + circle(d: 12 mm, center: [radius, 11 mm]), fit), -15 deg)
+  }
+  socket = cut(socket_plan, depth: 5 mm)
+  frame print_bed = place(origin: [radius, 0, -10 mm], z: [0, 0, -1])
+  // Diğer on bir parçanın yeri
+  frame seats = spin(place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(30 deg), sin(30 deg), 0]), count: 11, step: 30 deg, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 3
+part "Far camı" {
+  material "PETG"
+  color "#f1f1ee"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // Arkadaki flanş gövdenin içinde kalır
+  sketch profile on xz { half = path([0, -15.2 mm], line([7 mm, -15.2 mm]), line([7 mm, -11.9 mm]), line([5.5 mm, -11.9 mm]), line([5.5 mm, 0.6 mm]), arc([0, 2.8 mm], radius: 8 mm, way: ccw)) }
+  lens = revolve(profile, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(lens.bottom, at: [0, 0])
+}

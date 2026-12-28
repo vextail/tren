@@ -1,0 +1,12 @@
+partdown 3
+part "Motor mili" {
+  mass 2 g
+  color "#f4f4f0"
+  bought
+  designation ""
+  sketch section on yz(-18.4 mm) { rod = circle(d: 5.4 mm) & rect(6 mm, 3.7 mm) }
+  rod = extrude(section, 36.8 mm)
+  frame spin_axis = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame right = place(origin: [11.6 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame left = place(origin: [-11.6 mm, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+}

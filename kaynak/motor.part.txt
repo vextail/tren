@@ -1,0 +1,18 @@
+partdown 3
+part "TT dişli motor" {
+  mass 30 g
+  color "#e8b820"
+  bought
+  designation "TT redüktörlü DC motor, 1:48, 3-6 V, çift milli"
+  // rough: tipik TT motor ölçüleri; satıcıya göre 0,5 mm kadar değişir
+  sketch box_plan on yz(-9.4 mm) { gearbox = rect(37 mm, 22.4 mm, center: [-7 mm, 0], corner: 2 mm) + rect(5.5 mm, 5 mm, center: [13.8 mm, 0]) }
+  gearbox = extrude(box_plan, 18.8 mm)
+  sketch can_plan on xz(25 mm) { can = circle(d: 20 mm) & rect(15.4 mm, 21 mm) }
+  can = extrude(can_plan, 28.5 mm)
+  sketch bore_plan on yz { bore = circle(d: 5.6 mm) }
+  bore = cut(bore_plan)
+  frame shaft = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  let torque_limit = 0.035 Nm
+  let speed_limit = 720 deg/s
+}

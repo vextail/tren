@@ -1,0 +1,26 @@
+partdown 3
+part "Boji çerçevesi" {
+  material "PETG"
+  color "#f1f1ee"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param thick = 5.5 mm in 5..6 mm "Kalınlık"
+  // Ortadaki halkadan kırmızı göbek görünür
+  sketch plan on xy {
+    top_bar = rect(28 mm, 6.8 mm, center: [0, 17.6 mm], corner: 0.8 mm)
+    ring = circle(d: 13 mm)
+    post = rect(7 mm, 13 mm, center: [0, 9 mm])
+    arms = rect(24 mm, 4 mm, center: [0, 0])
+    legs = repeat(rect(8 mm, 21 mm, corner: 1 mm), at: [[-10 mm, 5 mm], [10 mm, 5 mm]])
+    feet = repeat(rect(9 mm, 3.4 mm, corner: 0.8 mm), at: [[-10.5 mm, -4 mm], [10.5 mm, -4 mm]])
+    shoulders = repeat(rect(8 mm, 3 mm, corner: 0.6 mm), at: [[-10.5 mm, 8 mm], [10.5 mm, 8 mm]])
+    eye = circle(d: 8 mm)
+    outline = round(top_bar + ring + post + arms + legs + feet + shoulders, 0.8 mm) - eye
+  }
+  frame_plate = extrude(plan, thick)
+  // Vida delikleri
+  screw_holes = hole(frame_plate.bottom, at: [[-10 mm, -17.2 mm], [10 mm, -17.2 mm]], d: 3.4 mm)
+  frame screw_seats = axis(screw_holes, at: frame_plate.bottom)
+  frame back = place(origin: [0, 0, thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(frame_plate.bottom, at: [0, 0])
+}

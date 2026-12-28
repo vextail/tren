@@ -1,0 +1,11 @@
+partdown 3
+part "Dişli burç" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "Isıyla gömülen pirinç burç, M3 x 5 mm, dış çap 4,6 mm"
+  // rough: tırtıllar çizilmedi; burç 4,1 mm deliğe havyayla gömülür
+  sketch plan on xy { ring = circle(d: 4.05 mm) - circle(d: 3.05 mm) }
+  sleeve = extrude(plan, 5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

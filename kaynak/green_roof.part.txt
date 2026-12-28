@@ -1,0 +1,22 @@
+partdown 3
+part "Yeşil vagon çatısı" {
+  material "PETG"
+  color "#1f5a35"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param fit = 0.3 mm in 0.15..0.5 mm "Kapak boşluğu"
+  sketch plan on xy { outline = rect(48.4 mm, 104 mm, corner: 1.5 mm) }
+  roof = extrude(plan, 4.5 mm)
+  sketch crown_plan on roof.top { crown = rect(34 mm, 100 mm) }
+  crown = extrude(crown_plan, 1.6 mm, draft: 30 deg)
+  // Siyah kapağın çeyrek tur kilidi
+  sketch socket_plan on crown.top { socket = circle(d: 9.5 mm, center: [0, -34 mm]) + rect(14.8 mm, 4.6 mm, center: [0, -34 mm]) }
+  socket = cut(socket_plan)
+  sketch lock_plan on roof.bottom { lock_room = circle(d: 15 mm, center: [0, 34 mm]) }
+  lock_room = cut(lock_plan, depth: 2.2 mm)
+  sketch groove_plan on roof.bottom { groove = offset(rect(44 mm, 100 mm) - rect(39.2 mm, 95.2 mm), fit) }
+  groove = cut(groove_plan, depth: 2.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hatch_seat = place(origin: [0, -34 mm, 6.1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(roof.bottom, at: [0, 0])
+}

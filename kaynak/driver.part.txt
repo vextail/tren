@@ -1,0 +1,22 @@
+partdown 3
+part "Çekiş tekerleği" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  // rough: motor mili 5,4 mm, iki düzlük arası 3,7 mm kabul edildi; motoru alınca ölç
+  param shaft_d = 5.6 mm in 5.4..5.8 mm "Mil deliği çapı"
+  param shaft_flat = 3.9 mm in 3.7..4.1 mm "Mil deliği düzlük arası"
+  // why: göbek biyelin arkasında biter; böylece pil değişirken gövde düz yukarı çıkar
+  // Lastik halka için kanal, ortada
+  sketch profile on xz {
+    half = polygon([[0, 0], [15.8 mm, 0], [16.1 mm, 0.4 mm], [16.1 mm, 0.8 mm], [14.1 mm, 1.7 mm], [14.1 mm, 3.9 mm], [12.4 mm, 3.9 mm], [12.4 mm, 5.9 mm], [14.1 mm, 5.9 mm], [14.1 mm, 8 mm], [13.6 mm, 8.5 mm], [11.4 mm, 8.5 mm], [11 mm, 7.4 mm], [5.4 mm, 7.4 mm], [5 mm, 8.5 mm], [3.1 mm, 8.5 mm], [2.9 mm, 8.9 mm], [0, 8.9 mm]])
+  }
+  wheel = revolve(profile, axis: y)
+  sketch bore_plan on wheel.bottom {
+    bore = circle(d: shaft_d) & rect(shaft_d + 1 mm, shaft_flat)
+  }
+  bore = cut(bore_plan, depth: 7.4 mm)
+  frame inner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(wheel.bottom, at: [0, 0])
+}

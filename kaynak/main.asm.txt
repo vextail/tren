@@ -1,0 +1,20 @@
+partdown 3
+assembly "Oyuncak tren seti" {
+  use first_track = part("track.part")
+  use track = part("track.part", copies: 11)
+  use loco = assembly("loco.asm")
+  use tender = assembly("tender.asm")
+  use red_wagon = assembly("red_wagon.asm")
+  use green_wagon = assembly("green_wagon.asm")
+
+  // On iki eş parça tam daire yapar
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint first_down = fixed(centre, first_track.base, same_way: true)
+  joint ring_track = fixed(first_track.seats, track.base, same_way: true)
+
+  // why: araçlar daire merkezinde döner; açı farkları çeki pimlerini gözlere denk getirir
+  joint drive = revolute(centre, loco.orbit, same_way: true, limit: -360..360 deg, at: 35 deg)
+  joint tender_run = revolute(centre, tender.orbit, same_way: true, follows: drive, ratio: 1, at: -0.53 deg)
+  joint red_run = revolute(centre, red_wagon.orbit, same_way: true, follows: drive, ratio: 1, at: -26.54 deg)
+  joint green_run = revolute(centre, green_wagon.orbit, same_way: true, follows: drive, ratio: 1, at: -53.92 deg)
+}

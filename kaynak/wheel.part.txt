@@ -1,0 +1,21 @@
+partdown 3
+part "Flanşlı tekerlek" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param tread = 11 mm "Yuvarlanma yarıçapı"
+  param hub = 9 mm in 8.8..9.3 mm "Göbek yüksekliği"
+  // Flanş tablada başlar, bu yüzden desteksiz basılır
+  sketch profile on xz {
+    half = polygon([[0, 0], [tread + 1.5 mm, 0], [tread + 1.8 mm, 0.4 mm], [tread + 1.8 mm, 1 mm], [tread, 2.2 mm], [tread, 8.2 mm], [tread - 0.4 mm, 8.6 mm], [8.6 mm, 8.6 mm], [8.2 mm, 7.4 mm], [4.6 mm, 7.4 mm], [4.2 mm, 8.6 mm], [2.6 mm, 8.6 mm], [2.5 mm, hub], [0, hub]])
+  }
+  wheel = revolve(profile, axis: y)
+  // D biçimli delik: aks içinde dönmez, yapıştırılır
+  sketch bore_plan on wheel.bottom {
+    bore = circle(d: 5.2 mm) & rect(6 mm, 6 mm, center: [0, -0.9 mm])
+  }
+  bore = cut(bore_plan, depth: 7.2 mm)
+  frame inner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(wheel.bottom, at: [0, 0])
+}

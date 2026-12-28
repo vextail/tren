@@ -1,0 +1,17 @@
+partdown 3
+part "Pil yuvası" {
+  mass 30 g
+  color "#3a3a3d"
+  bought
+  designation "Pil yuvası, 2 x AAA yan yana, kablolu"
+  sketch plan on xy { shell_ = rect(25 mm, 52 mm, corner: 1 mm) }
+  tray = extrude(plan, 13 mm)
+  sketch cell_plan on xz(-22.3 mm) { cells = repeat(circle(d: 10.4 mm), at: [[-5.7 mm, 6.5 mm], [5.7 mm, 6.5 mm]]) }
+  sketch open_plan on tray.top { open = rect(23 mm, 46 mm) }
+  opening = cut(open_plan, depth: 11.5 mm)
+  cells = extrude(cell_plan, 44.6 mm)
+  color cells.sides "#d98a2b"
+  // Sigorta yuvanın arka ucunda durur
+  frame fuse_seat = place(origin: [0, 26.2 mm, 6.5 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

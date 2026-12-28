@@ -1,0 +1,39 @@
+partdown 3
+part "Kırmızı vagon gövdesi" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  sketch floor_plan on xy(25 mm) { floor = rect(44 mm, 100 mm) }
+  floor = extrude(floor_plan, 7 mm)
+  // Yan duvarlar uçlarda sahanlık boyunca devam eder
+  sketch wall_plan on xy(29 mm) {
+    walls = rect(44 mm, 100 mm) - rect(39.2 mm, 101 mm) + (rect(44 mm, 76 mm) - rect(39.2 mm, 71.2 mm))
+  }
+  walls = extrude(wall_plan, 33 mm)
+  // Dikey dış kaburgalar
+  sketch rib_plan on xy(31 mm) { ribs = repeat(rect(45.4 mm, 1.6 mm) - rect(43 mm, 3 mm), at: row(from: [0, -36 mm], to: [0, 36 mm], count: 10)) }
+  ribs = extrude(rib_plan, 27 mm)
+  // Uçlardaki merdiven pencereleri
+  sketch ladder_plan on yz { openings = repeat(rect(7.2 mm, 6.6 mm, corner: 0.6 mm), at: [[43.9 mm, 35.5 mm], [43.9 mm, 44.5 mm], [43.9 mm, 53.5 mm], [-43.9 mm, 35.5 mm], [-43.9 mm, 44.5 mm], [-43.9 mm, 53.5 mm]]) }
+  ladders = cut(ladder_plan)
+  sketch key_plan on floor.bottom { slot_ = rect(8.4 mm, 24.4 mm) }
+  key_slot = cut(key_plan, depth: 3 mm)
+  // Boji çerçeveleri yan yüze gömülür
+  sketch seat_plan on yz(23 mm) { seats = repeat(rect(28.4 mm, 7.1 mm), at: [[-30 mm, 28.45 mm], [30 mm, 28.45 mm]]) }
+  seats = cut(seat_plan, depth: 2.6 mm)
+  // Çerçeve vidalarının kılavuz delikleri
+  sketch pilot_plan on yz(20.4 mm) { pilots = repeat(circle(d: 2.6 mm), at: [[-40 mm, 28.2 mm], [-20 mm, 28.2 mm], [20 mm, 28.2 mm], [40 mm, 28.2 mm]]) }
+  pilots = cut(pilot_plan, depth: 7.6 mm)
+  other_side = mirror(seats + pilots, across: yz)
+  // M3 pirinç burç yuvaları
+  sketch insert_plan on xy(31.2 mm) { inserts = repeat(circle(d: 4.1 mm), at: [[0, -17 mm], [0, 17 mm]]) }
+  inserts = cut(insert_plan, depth: 7.2 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rim = place(origin: [0, 0, 59.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame rf = place(origin: [20.4 mm, -30 mm, 11 mm], z: [1, 0, 0], x: [0, -1, 0])
+  frame rr = place(origin: [20.4 mm, 30 mm, 11 mm], z: [1, 0, 0], x: [0, -1, 0])
+  frame lf = place(origin: [-20.4 mm, -30 mm, 11 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame lr = place(origin: [-20.4 mm, 30 mm, 11 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(floor.bottom, at: [0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 3
+part "Aks" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param length = 35.8 mm "Boy"
+  // Alt düzlük hem tablaya oturur hem tekerleği kilitler
+  sketch section on yz(-length / 2) { rod = circle(d: 5 mm) & rect(6 mm, 6 mm, center: [0, 1 mm]) }
+  rod = extrude(section, length)
+  frame spin_axis = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame right = place(origin: [10.9 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame left = place(origin: [-10.9 mm, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  frame print_bed = place(rod.bottom, at: [0, 0])
+}

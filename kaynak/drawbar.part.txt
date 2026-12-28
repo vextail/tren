@@ -1,0 +1,19 @@
+partdown 3
+part "Çeki kolu" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  param reach = 23 mm "Pime uzaklık"
+  // Enine uzun göz, virajda araçların kaymasına izin verir
+  sketch plan on xy {
+    bar = rect(reach, 7.8 mm, center: [reach / 2, 0])
+    eye = rect(16 mm, 24 mm, center: [reach, 0], corner: 6 mm)
+    window = rect(9 mm, 17 mm, center: [reach, 0], corner: 4 mm)
+    outline = round(bar + eye, 2 mm) - window - circle(d: 3.4 mm, center: [5 mm, 0])
+  }
+  bar = extrude(plan, 3.8 mm)
+  soft = chamfer(edges(bar.top, bar.sides), 0.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(bar.bottom, at: [0, 0])
+}

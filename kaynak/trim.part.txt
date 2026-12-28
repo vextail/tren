@@ -1,0 +1,11 @@
+partdown 3
+part "Kırmızı şerit" {
+  material "PETG"
+  color "#d3202a"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  sketch plan on xy { line_ = stroke([[61.3 mm, 28.7 mm], [56 mm, 35.7 mm], [-35.5 mm, 35.7 mm], [-39 mm, 32 mm], [-71.8 mm, 32 mm]], width: 2.2 mm) }
+  strip = extrude(plan, 1.9 mm)
+  frame back = place(origin: [0, 0, 1.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(strip.bottom, at: [0, 0])
+}

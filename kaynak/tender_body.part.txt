@@ -1,0 +1,41 @@
+partdown 3
+part "Kömür vagonu gövdesi" {
+  material "PETG"
+  color "#232427"
+  made by print(walls: 4, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  sketch side_view on yz(-22 mm) {
+    outline = polygon([[-44 mm, 25 mm], [44 mm, 25 mm], [44 mm, 45 mm], [36 mm, 53 mm], [-36 mm, 53 mm], [-44 mm, 45 mm]])
+  }
+  box = extrude(side_view, 44 mm)
+  sketch panel_plan on box.right { panel = polygon([[-40 mm, 31 mm], [40 mm, 31 mm], [40 mm, 44 mm], [34.5 mm, 49.5 mm], [-34.5 mm, 49.5 mm], [-40 mm, 44 mm]]) }
+  panel_right = cut(panel_plan, depth: 0.7 mm)
+  panel_left = mirror(panel_right, across: yz)
+  // Kömür kasası ve üst üste binen kömür parçaları
+  sketch bunker_plan on xy(53 mm) { bunker = rect(38 mm, 68 mm, corner: 2 mm) }
+  bunker = cut(bunker_plan, depth: 3 mm)
+  sketch low_plan on xy(49 mm) { lumps = repeat(ngon(5, across: 6.8 mm), at: spread(rect(29 mm, 59 mm), step: 8.4 mm, stagger: true, jitter: 0.8 mm)) }
+  coal_low = extrude(low_plan, 6.5 mm)
+  sketch mid_plan on xy(50 mm) { lumps = repeat(turn(ngon(6, across: 7 mm), 17 deg), at: spread(rect(22 mm, 50 mm), step: 9.6 mm, stagger: true, jitter: 1.2 mm, center: [3 mm, 2 mm])) }
+  coal_mid = extrude(mid_plan, 7.6 mm, draft: 7 deg)
+  sketch high_plan on xy(50 mm) { lumps = repeat(turn(ngon(5, across: 7 mm), 40 deg), at: spread(rect(13 mm, 42 mm), step: 11 mm, jitter: 1.6 mm, center: [1 mm, -2 mm])) }
+  coal_high = extrude(high_plan, 9.6 mm, draft: 7 deg)
+  sketch key_plan on box.bottom { slot_ = rect(8.4 mm, 24.4 mm) }
+  key_slot = cut(key_plan, depth: 3 mm)
+  // Boji çerçeveleri yan yüze gömülür
+  sketch seat_plan on yz(23 mm) { seats = repeat(rect(28.4 mm, 7.1 mm), at: [[-24 mm, 28.45 mm], [24 mm, 28.45 mm]]) }
+  seats = cut(seat_plan, depth: 2.6 mm)
+  // Çerçeve vidalarının kılavuz delikleri
+  sketch pilot_plan on yz(20.4 mm) { pilots = repeat(circle(d: 2.6 mm), at: [[-34 mm, 28.2 mm], [-14 mm, 28.2 mm], [14 mm, 28.2 mm], [34 mm, 28.2 mm]]) }
+  pilots = cut(pilot_plan, depth: 7.6 mm)
+  other_side = mirror(seats + pilots, across: yz)
+  // M3 pirinç burç yuvaları
+  sketch insert_plan on xy(31.2 mm) { inserts = repeat(circle(d: 4.1 mm), at: [[0, -17 mm], [0, 17 mm]]) }
+  inserts = cut(insert_plan, depth: 7.2 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rf = place(origin: [20.4 mm, -24 mm, 11 mm], z: [1, 0, 0], x: [0, -1, 0])
+  frame rr = place(origin: [20.4 mm, 24 mm, 11 mm], z: [1, 0, 0], x: [0, -1, 0])
+  frame lf = place(origin: [-20.4 mm, -24 mm, 11 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame lr = place(origin: [-20.4 mm, 24 mm, 11 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(box.bottom, at: [0, 0])
+}

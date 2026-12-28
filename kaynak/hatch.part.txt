@@ -1,0 +1,17 @@
+partdown 3
+part "Siyah çatı kapağı" {
+  material "PETG"
+  color "#232427"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  sketch plan on xy { outline = rect(17 mm, 20 mm, corner: 2 mm) }
+  cap = extrude(plan, 6 mm)
+  soft = chamfer(edges(cap.top, cap.sides), 1 mm)
+  // why: tırnaklı göbek çatıdan geçer, çeyrek tur dönünce alttan kilitlenir
+  sketch peg_plan on cap.bottom { peg = circle(d: 9 mm) }
+  peg = extrude(peg_plan, 5.9 mm)
+  sketch lug_plan on xy(-4.1 mm) { lugs = rect(4 mm, 14 mm) & circle(d: 14 mm) }
+  lugs = extrude(lug_plan, 1.8 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(cap.top, at: [0, 0])
+}

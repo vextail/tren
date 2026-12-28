@@ -1,0 +1,112 @@
+partdown 3
+part "Lokomotif gövdesi" {
+  material "PETG"
+  color "#232427"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  // Yürüme sahanlığı: önü eğimli yan kasa
+  sketch deck_view on yz(-22 mm) { deck = polygon([[-66 mm, 26 mm], [74 mm, 26 mm], [74 mm, 38 mm], [-57 mm, 38 mm]]) }
+  deck = extrude(deck_view, 44 mm)
+  sketch shelf_view on yz(-19 mm) { shelf = polygon([[-57 mm, 37 mm], [36 mm, 37 mm], [36 mm, 47 mm], [-50 mm, 47 mm]]) }
+  shelf = extrude(shelf_view, 38 mm)
+  // Kazan ve öndeki duman sandığı
+  sketch boiler_plan on xz(-36 mm) { boiler = circle(r: 17 mm, center: [0, 44 mm]) }
+  boiler = extrude(boiler_plan, 100 mm)
+  sketch smoke_plan on xz(58 mm) { smoke = circle(r: 18 mm, center: [0, 44 mm]) + rect(27 mm, 18 mm, center: [0, 35 mm]) }
+  smokebox = extrude(smoke_plan, 14 mm)
+  sketch door_plan on smokebox.front { door = circle(r: 14 mm, center: [0, 44 mm]) }
+  door = extrude(door_plan, 1.6 mm)
+  door_edge = chamfer(edges(door.front, door.sides), 0.8 mm)
+  sketch bolt_plan on smokebox.front { bolts = repeat(circle(d: 2.2 mm), at: ring(center: [0, 44 mm], d: 32 mm, count: 10, start: 18 deg)) }
+  bolts = extrude(bolt_plan, 1 mm)
+  // Kazan bilezikleri
+  sketch band_plan on xz(-26 mm) { ring_a = circle(r: 17.7 mm, center: [0, 44 mm]) }
+  band_a = extrude(band_plan, 2 mm)
+  sketch band_plan_b on xz(-6 mm) { ring_b = circle(r: 17.7 mm, center: [0, 44 mm]) }
+  band_b = extrude(band_plan_b, 2 mm)
+  sketch band_plan_c on xz(42 mm) { ring_c = circle(r: 17.7 mm, center: [0, 44 mm]) }
+  band_c = extrude(band_plan_c, 2 mm)
+  // Baca, ön lamba, kum kubbesi ve vanalar
+  sketch collar_plan on xy(50 mm) { collar = circle(d: 19 mm, center: [0, -50 mm]) }
+  collar = extrude(collar_plan, 12.4 mm)
+  sketch chimney_plan on xy(50 mm) { chimney = circle(d: 12 mm, center: [0, -50 mm]) }
+  chimney = extrude(chimney_plan, 25 mm)
+  // why: iki tırnak baca halkasını çeyrek tur dönünce kilitler
+  sketch lug_plan on xy(68.7 mm) { lugs = rect(15.2 mm, 4 mm, center: [0, -50 mm]) }
+  lugs = extrude(lug_plan, 1.8 mm)
+  sketch flue_plan on chimney.top { flue = circle(d: 8 mm, center: [0, -50 mm]) }
+  flue = cut(flue_plan, depth: 4 mm)
+  sketch lamp_plan on xz(62 mm) { lamp = circle(d: 9 mm, center: [0, 67.5 mm]) + rect(7 mm, 10 mm, center: [0, 61 mm]) }
+  lamp = extrude(lamp_plan, 9 mm)
+  sketch lens_plan on lamp.front { lens = circle(d: 6 mm, center: [0, 67.5 mm]) }
+  lens = cut(lens_plan, depth: 1 mm)
+  sketch dome_plan on xy(52 mm) { dome = rect(21 mm, 34 mm, center: [0, -20 mm], corner: 7 mm) }
+  dome = extrude(dome_plan, 16 mm)
+  dome_round = fillet(edges(dome.top, dome.sides), 5 mm)
+  sketch valve_plan on xy(55 mm) { valves = repeat(circle(d: 6 mm), at: [[0, 12 mm], [-5 mm, 19 mm], [5 mm, 19 mm], [0, 28 mm]]) }
+  valves = extrude(valve_plan, 9.5 mm)
+  sketch cap_plan on xy(63 mm) { caps = repeat(circle(d: 4 mm), at: [[0, 12 mm], [-5 mm, 19 mm], [5 mm, 19 mm], [0, 28 mm]]) }
+  caps = extrude(cap_plan, 3 mm)
+  // Kabin, kavisli çatı ve anahtarın oturduğu çatı kapağı
+  sketch cab_plan on xz(-74 mm) { cab = path([-22 mm, 26 mm], line([22 mm, 26 mm]), line([22 mm, 57 mm]), arc([-22 mm, 57 mm], through: [0, 68 mm])) }
+  cab = extrude(cab_plan, 39 mm)
+  sketch roof_plan on xz(-76 mm) { roof = path([-23.5 mm, 56 mm], line([23.5 mm, 56 mm]), line([23.5 mm, 58 mm]), arc([-23.5 mm, 58 mm], through: [0, 69.5 mm])) }
+  roof = extrude(roof_plan, 43 mm)
+  sketch hatch_plan on xy(60 mm) { hatch = rect(22 mm, 26 mm, center: [0, 55 mm], corner: 2 mm) }
+  hatch = extrude(hatch_plan, 11.5 mm)
+  // Kabin pencereleri ve yan panolar
+  sketch window_plan on yz(22 mm) { panes = repeat(rect(13 mm, 14 mm, corner: 1 mm), at: [[46 mm, 47 mm], [63 mm, 47 mm]]) }
+  panes = cut(window_plan, depth: 0.8 mm)
+  sketch rear_plan on cab.back { rear = rect(16 mm, 24 mm, center: [0, 41 mm], corner: 1 mm) }
+  rear_door = cut(rear_plan, depth: 0.8 mm)
+  sketch louvre_plan on yz(19 mm) { slits = repeat(rect(1.4 mm, 6 mm), at: row(from: [-24 mm, 42.4 mm], to: [-3 mm, 42.4 mm], count: 8)) + repeat(rect(1.4 mm, 6 mm), at: row(from: [14 mm, 42.4 mm], to: [29 mm, 42.4 mm], count: 6)) }
+  louvres = cut(louvre_plan, depth: 0.8 mm)
+  // Kırmızı şerit için kanal
+  sketch trim_plan on yz(22 mm) { groove = stroke([[-61.5 mm, 28.5 mm], [-56 mm, 35.7 mm], [35.5 mm, 35.7 mm], [39 mm, 32 mm], [72 mm, 32 mm]], width: 2.6 mm) }
+  trim_groove = cut(trim_plan, depth: 1.2 mm)
+  // Beyaz biyel çerçevesinin askı yuvası
+  sketch rod_plan on yz(22 mm) { seat = repeat(rect(14.4 mm, 9.2 mm), at: [[-5 mm, 29.4 mm], [-24 mm, 29.4 mm], [-42 mm, 29.4 mm]]) }
+  rod_seat = cut(rod_plan, depth: 1.1 mm)
+  // Biyel vidalarının kılavuz delikleri
+  sketch rod_pilot_plan on yz(20.9 mm) { pilots = repeat(circle(d: 2.6 mm), at: [[-7 mm, 28.4 mm], [-24 mm, 28.4 mm], [-42 mm, 28.4 mm]]) }
+  rod_pilots = cut(rod_pilot_plan, depth: 6.4 mm)
+  // Büyük çekiş tekerleğinin üstündeki boşluk
+  sketch arch_plan on xy(32.6 mm) { arch = rect(13 mm, 36 mm, center: [17.5 mm, 15 mm]) }
+  arch = cut(arch_plan, depth: 8 mm)
+  left_side = mirror(panes + louvres + trim_groove + rod_seat + rod_pilots + arch, across: yz)
+  // Pil yuvası: 2 x AAA kutusu, tavanı 45 derece daralır
+  sketch battery_plan on xz(58 mm) { bay = polygon([[-13.2 mm, 25 mm], [13.2 mm, 25 mm], [13.2 mm, 46 mm], [6.5 mm, 53 mm], [-6.5 mm, 53 mm], [-13.2 mm, 46 mm]]) }
+  battery_bay = cut(battery_plan, depth: 53 mm)
+  // Pilin arkasındaki kablo bacası: motordan ve pilden kabine
+  sketch riser_plan on xy(46 mm) { riser = rect(16 mm, 10 mm, center: [0, -2 mm]) }
+  riser = cut(riser_plan, depth: 21 mm)
+  // Şasideki kablo korkuluklarının girdiği geniş ağız
+  sketch guard_plan on xy(32.8 mm) { guard_room = rect(22.4 mm, 10 mm, center: [0, -2 mm]) }
+  guard_room = cut(guard_plan, depth: 8 mm)
+  // Kablo kanalı ve anahtar için boş kabin
+  sketch duct_plan on xz(6 mm) { duct = rect(10 mm, 10 mm, center: [0, 41 mm]) }
+  duct = cut(duct_plan, depth: 50 mm)
+  sketch cabin_plan on xz(-43 mm) { room = polygon([[-19 mm, 25 mm], [19 mm, 25 mm], [19 mm, 50 mm], [8 mm, 61 mm], [-8 mm, 61 mm], [-19 mm, 50 mm]]) }
+  room = cut(cabin_plan, depth: 28.6 mm)
+  sketch neck_plan on xy(69.9 mm) { neck = rect(16 mm, 20 mm, center: [0, 55 mm]) }
+  neck = cut(neck_plan, depth: 10 mm)
+  sketch switch_plan on hatch.top { opening = rect(8.6 mm, 13.6 mm, center: [0, 55 mm]) }
+  switch_hole = cut(switch_plan, depth: 5 mm)
+  // why: far camı içeriden takılır; flanşı dışarı çıkamaz, pil kutusu da geri düşürmez
+  sketch light_plan on door.front { socket = circle(d: 11.4 mm, center: [0, 44 mm]) }
+  light_socket = cut(light_plan, depth: 16 mm)
+  sketch flange_plan on xz(62 mm) { flange_room = circle(d: 14.4 mm, center: [0, 44 mm]) }
+  flange_room = cut(flange_plan, depth: 4.5 mm)
+  // M3 pirinç dişli burçların yuvaları
+  sketch pilot_plan on xy(35 mm) { pilots = repeat(circle(d: 4.1 mm), at: [[0, -67 mm], [-17 mm, 38.5 mm], [17 mm, 38.5 mm]]) }
+  pilots = cut(pilot_plan, depth: 9 mm)
+  frame light_seat = place(origin: [0, -73.6 mm, 44 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame ring_seat = place(origin: [0, -50 mm, 62.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame switch_seat = place(origin: [0, 55 mm, 71.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame rod_right = place(origin: [20.9 mm, 0, 0], z: [1, 0, 0], x: [0, -1, 0])
+  frame rod_left = place(origin: [-20.9 mm, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  frame trim_right = place(origin: [20.8 mm, 0, 0], z: [1, 0, 0], x: [0, -1, 0])
+  frame trim_left = place(origin: [-20.8 mm, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  frame print_bed = place(deck.bottom, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
